@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmashQueue Pro // Match Records History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #131a2c;
+            --bg-input: #1b243d;
+            --primary: #ccff00;
+            --primary-glow: rgba(204, 255, 0, 0.2);
+            --text-main: #ffffff;
+            --text-muted: #707e94;
+            --accent-orange: #ff5e3a;
+            --accent-green: #00e676;
+            --accent-purple: #af40ff;
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover {
+            background: var(--primary);
+            color: var(--bg-main);
+            border-color: var(--primary);
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: var(--border-radius);
+            padding: 1.75rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .btn-clear {
+            background: transparent;
+            color: var(--accent-orange);
+            border: 1px solid rgba(255, 94, 58, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-clear:hover {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .records-table th {
+            padding: 1rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .records-table td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 0.95rem;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .badge-winner {
+            background: rgba(0, 230, 118, 0.15);
+            color: var(--accent-green);
+            font-weight: 600;
+            border: 1px solid rgba(0, 230, 118, 0.2);
+        }
+
+        .badge-prio {
+            background: rgba(175, 64, 255, 0.15);
+            color: #d4afff;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 4rem 2rem;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <a href="index.html" class="logo">SMASH<span>QUEUE</span> PRO</a>
+            <a href="index.html" class="nav-btn">← Back to Dashboard</a>
+        </header>
+
+        <div class="card">
+            <div class="card-header-actions">
+                <div class="card-title">Completed Match Log History</div>
+                <button class="btn-clear" id="clearBtn">Clear History</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="records-table" id="recordsTable">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Court</th>
+                            <th>Players Setup</th>
+                            <th>Time Spent</th>
+                            <th>Match Result / Winner</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody">
+                        <!-- Content loaded dynamically via JS -->
+                    </tbody>
+                </table>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    No matches have been saved yet. Finish games from the live dashboard to populate records!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tableBody = document.getElementById('recordsTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const recordsTable = document.getElementById('recordsTable');
+        const clearBtn = document.getElementById('clearBtn');
+
+        function loadRecords() {
+            // Pull data straight out of the local storage pipeline
+            const records = JSON.parse(localStorage.getItem('smashqueue_records')) || [];
+
+            if (records.length === 0) {
+                emptyState.style.display = 'block';
+                recordsTable.style.display = 'none';
+                clearBtn.style.display = 'none';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            recordsTable.style.display = 'table';
+            clearBtn.style.display = 'block';
+            tableBody.innerHTML = '';
+
+            // Display newest records at the top of the table logs
+            records.reverse().forEach(record => {
+                const tr = document.createElement('tr');
+                
+                tr.innerHTML = `
+                    <td style="color: var(--text-muted); font-size: 0.85rem;">${record.timestamp}</td>
+                    <td><span class="badge ${record.isPriority ? 'badge-prio' : ''}">${record.courtName}</span></td>
+                    <td style="font-weight: 500;">${record.players}</td>
+                    <td style="font-variant-numeric: tabular-nums;">${record.timeSpent}</td>
+                    <td><span class="badge badge-winner">🏆 Winner: ${record.winner}</span></td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        clearBtn.addEventListener('click', () => {
+            if(confirm("Are you sure you want to completely erase all historical match records? This cannot be undone.")) {
+                localStorage.removeItem('smashqueue_records');
+                loadRecords();
+            }
+        });
+
+        // Initialize display
+        loadRecords();
+    </script>
+</body>
+</html>

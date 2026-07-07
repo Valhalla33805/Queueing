@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmashHub // IMGM</title>
+    <style>
+        :root {
+            /* Authentic Court Palette */
+            --court-green: #0b402c;
+            --court-dark-green: #062b1d;
+            --court-lines-yellow: #facc15;
+            --shuttle-white: #f3f4f6;
+            --net-gray: #4b5563;
+            --danger-red: #ef4444;
+            --panel-bg: rgba(13, 22, 18, 0.95);
+            --border-pane: #1e3a2f;
+            
+            --radius-premium: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--court-dark-green);
+            background-image: 
+                linear-gradient(rgba(250, 204, 21, 0.05) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(250, 204, 21, 0.05) 2px, transparent 2px);
+            background-size: 100px 100px;
+            color: var(--shuttle-white);
+            min-height: 100vh;
+            padding: 2rem;
+            perspective: 1200px;
+        }
+
+        header {
+            max-width: 1400px;
+            margin: 0 auto 2rem auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--court-lines-yellow);
+            padding-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        header h1 span {
+            color: var(--court-lines-yellow);
+        }
+
+        /* 3D Dashboard Deck Grid */
+        .stadium-workspace {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+            transform: rotateX(4deg);
+            transform-style: preserve-3d;
+        }
+
+        @media (min-width: 1024px) {
+            .stadium-workspace {
+                grid-template-columns: 2.3fr 1fr;
+            }
+        }
+
+        /* Premium Panels */
+        .court-panel {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--border-pane);
+            border-radius: var(--radius-premium);
+            padding: 1.75rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            transform-style: preserve-3d;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .court-panel:hover {
+            border-color: var(--court-lines-yellow);
+            transform: translateZ(5px);
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed var(--border-pane);
+            padding-bottom: 0.75rem;
+        }
+
+        /* Forms Layout */
+        .control-inputs-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        input, select, button {
+            background-color: #070d0a;
+            border: 1px solid var(--border-pane);
+            color: #fff;
+            padding: 0.8rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--court-lines-yellow);
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.2);
+        }
+
+        button {
+            background-color: var(--court-lines-yellow);
+            color: #000;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #fff;
+            transform: translateY(-1px);
+        }
+
+        button.utility-btn {
+            background: transparent;
+            color: var(--court-lines-yellow);
+            border: 1px solid var(--court-lines-yellow);
+        }
+        button.utility-btn:hover {
+            background: rgba(250, 204, 21, 0.1);
+        }
+
+        button.danger-action-btn {
+            background: transparent;
+            color: var(--danger-red);
+            border: 1px solid var(--danger-red);
+            padding: 0.35rem 0.6rem;
+            font-size: 0.75rem;
+            border-radius: 6px;
+        }
+        button.danger-action-btn:hover {
+            background: var(--danger-red);
+            color: #fff;
+        }
+
+        /* Courts Layout Grid */
+        .courts-bay-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .badminton-court-card {
+            background-color: #0d1411;
+            border: 2px solid var(--border-pane);
+            border-radius: var(--radius-premium);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 280px;
+            transform-style: preserve-3d;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .badminton-court-card.occupied { border-color: var(--court-lines-yellow); }
+        .badminton-court-card.out-of-service { background: rgba(30, 20, 20, 0.6); border-color: var(--danger-red); opacity: 0.7; }
+
+        /* Isometric Court Art */
+        .court-3d-floor {
+            height: 70px;
+            background-color: var(--court-green);
+            border: 2px solid #fff;
+            margin: 1rem 0;
+            border-radius: 4px;
+            position: relative;
+            transform: rotateX(50deg) rotateZ(-20deg);
+            box-shadow: -6px 12px 18px rgba(0,0,0,0.6);
+        }
+
+        .court-3d-floor::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: #fff;
+            top: 50%;
+        }
+
+        .badminton-court-card.occupied .court-3d-floor { background-color: #106e4a; }
+        .badminton-court-card.out-of-service .court-3d-floor { background-color: #2d3748; border-color: var(--danger-red); }
+
+        .roster-flex-stack { display: flex; flex-direction: column; gap: 0.4rem; }
+        .roster-player-slot {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            text-align: center;
+            border: 1px solid var(--border-pane);
+        }
+
+        .score-entry-footer { display: flex; gap: 0.4rem; align-items: center; margin-top: 1.25rem; }
+        .score-entry-footer input { width: 50px; padding: 0.4rem; text-align: center; }
+
+        /* Sidebar Elements */
+        .queue-scroll-container { display: flex; flex-direction: column; gap: 0.5rem; max-height: 450px; overflow-y: auto; }
+        .queue-node-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.85rem 1.25rem;
+            background: #0d1411;
+            border-radius: 8px;
+            border: 1px solid var(--border-pane);
+        }
+
+        .bracket-badge { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; padding: 0.2rem 0.5rem; border-radius: 4px; }
+        .bracket-Advanced { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .bracket-Intermediate { background: rgba(250, 204, 21, 0.15); color: var(--court-lines-yellow); border: 1px solid rgba(250, 204, 21, 0.3); }
+        .bracket-Beginner { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        th, td { padding: 1rem; border-bottom: 1px solid var(--border-pane); }
+        th { color: #6b7280; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+        tr:hover td { background-color: rgba(255, 255, 255, 0.02); }
+        .stat-winrate { color: var(--court-lines-yellow); font-weight: 800; }
+
+        /* Custom Selector Dashboard Box Layout */
+        .custom-match-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SmashHub <span>// IMGM</span></h1>
+        <div style="font-size: 0.85rem; color: #9ca3af;">
+            ARENA DISPATCH ENGINE STATUS: ONLINE
+        </div>
+    </header>
+
+    <div class="stadium-workspace">
+        
+        <div style="display: flex; flex-direction: column; gap: 2.5rem; transform-style: preserve-3d;">
+            
+            <div class="court-panel">
+                <div class="panel-title">Player Registration Intake</div>
+                <form id="player-entry-form" class="control-inputs-row" onsubmit="handleRegistrationSubmit(event)">
+                    <input type="text" id="reg-name" placeholder="Player Name / Handle" required>
+                    <select id="reg-skill">
+                        <option value="Beginner">Beginner Bracket</option>
+                        <option value="Intermediate" selected>Intermediate Bracket</option>
+                        <option value="Advanced">Advanced Bracket</option>
+                    </select>
+                    <button type="submit">Join Roster Queue</button>
+                </form>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="utility-btn" onclick="executeAutoMatchmaker()">⚡ Trigger Auto Matchmake</button>
+                </div>
+            </div>
+
+            <div>
+                <h2 style="font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.25rem; color:#9ca3af;">Real-Time Court Monitoring Deck</h2>
+                <div class="courts-bay-grid" id="courts-display-deck"></div>
+            </div>
+
+            <div class="court-panel" style="border-left: 3px solid var(--court-lines-yellow);">
+                <div class="panel-title">Custom Tactical Matchmaker Console</div>
+                <p style="font-size:0.85rem; color:#9ca3af; margin-bottom:0.5rem;">Hand-pick a targeted court and 4 waiting players from the bench queue to launch an immediate manual match:</p>
+                <div class="custom-match-box">
+                    <div>
+                        <label style="font-size:0.75rem; color:#6b7280; display:block; margin-bottom:0.25rem;">Target Court</label>
+                        <select id="custom-court-select" style="width:100%; padding:0.5rem;"></select>
+                    </div>
+                    <div>
+                        <label style="font-size:0.75rem; color:#6b7280; display:block; margin-bottom:0.25rem;">Team A - Player 1</label>
+                        <select id="custom-p1" style="width:100%; padding:0.5rem;" class="custom-p-select"></select>
+                    </div>
+                    <div>
+                        <label style="font-size:0.75rem; color:#6b7280; display:block; margin-bottom:0.25rem;">Team A - Player 2</label>
+                        <select id="custom-p2" style="width:100%; padding:0.5rem;" class="custom-p-select"></select>
+                    </div>
+                    <div>
+                        <label style="font-size:0.75rem; color:#6b7280; display:block; margin-bottom:0.25rem;">Team B - Player 1</label>
+                        <select id="custom-p3" style="width:100%; padding:0.5rem;" class="custom-p-select"></select>
+                    </div>
+                    <div>
+                        <label style="font-size:0.75rem; color:#6b7280; display:block; margin-bottom:0.25rem;">Team B - Player 2</label>
+                        <select id="custom-p4" style="width:100%; padding:0.5rem;" class="custom-p-select"></select>
+                    </div>
+                </div>
+                <button style="margin-top:1.25rem; width:100%; padding:0.8rem;" onclick="launchCustomMatch()">🚀 Deploy Custom Setup onto Court</button>
+            </div>
+
+            <div class="court-panel">
+                <div class="panel-title">Roster Win Rate & Performance Analytics</div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Player Name</th>
+                                <th>Skill Category</th>
+                                <th style="text-align:center;">Matches</th>
+                                <th style="text-align:center; color:#4ade80;">Wins</th>
+                                <th style="text-align:center; color:#f87171;">Losses</th>
+                                <th>Win Rate</th>
+                                <th style="text-align:center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-table-rows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="transform-style: preserve-3d;">
+            <div class="court-panel" style="position: sticky; top: 2rem;">
+                <div class="panel-title">
+                    Bench Queue Line
+                    <span id="queue-numerical-indicator" style="color: var(--court-lines-yellow); font-weight:900;">0</span>
+                </div>
+                <div class="queue-scroll-container" id="queue-node-stack"></div>
+                <div id="queue-empty-callout" style="text-align: center; color:#6b7280; padding: 3.5rem 0; font-size: 0.85rem;">
+                    [ NO PLAYERS WAITING ON ARENA BENCH ]
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Unique increment tracker for flawless ID comparisons
+        let pCounter = 0;
+
+        const state = {
+            players: [],
+            queue: [],
+            courts: [
+                { id: 1, label: "Court Arena #1", match: null, isAvailable: true },
+                { id: 2, label: "Court Arena #2", match: null, isAvailable: true },
+                { id: 3, label: "Court Arena #3", match: null, isAvailable: true }
+            ]
+        };
+
+        // Attach an absolute click delegation handler onto the table container body to avoid inline string parsing errors
+        document.getElementById('leaderboard-table-rows').addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('delete-player-trigger')) {
+                const targetId = e.target.getAttribute('data-id');
+                if (targetId) {
+                    removePlayerFromDatabase(targetId);
+                }
+            }
+        });
+
+        function parseWinratePercentage(w, l) {
+            const total = w + l;
+            return total === 0 ? "0.0" : ((w / total) * 100).toFixed(1);
+        }
+
+        function runMasterSyncLoop() {
+            renderLeaderboardView();
+            renderQueueView();
+            renderCourtsView();
+            populateCustomSelectors();
+        }
+
+        function renderLeaderboardView() {
+            const target = document.getElementById('leaderboard-table-rows');
+            const sorted = [...state.players].sort((x, y) => parseWinratePercentage(y.wins, y.losses) - parseWinratePercentage(x.wins, x.losses));
+
+            target.innerHTML = sorted.map(p => {
+                return `
+                    <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td><span class="bracket-badge bracket-${p.skill}">${p.skill}</span></td>
+                        <td style="text-align:center; font-weight:600;">${p.wins + p.losses}</td>
+                        <td style="text-align:center; color:#4ade80; font-weight:600;">${p.wins}</td>
+                        <td style="text-align:center; color:#f87171; font-weight:600;">${p.losses}</td>
+                        <td><span class="stat-winrate">${parseWinratePercentage(p.wins, p.losses)}%</span></td>
+                        <td style="text-align:center;">
+                            <button class="danger-action-btn delete-player-trigger" data-id="${p.id}">❌ Remove</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderQueueView() {
+            const container = document.getElementById('queue-node-stack');
+            const placeholder = document.getElementById('queue-empty-callout');
+            document.getElementById('queue-numerical-indicator').innerText = state.queue.length;
+
+            if (state.queue.length === 0) {
+                placeholder.style.display = "block";
+                container.innerHTML = "";
+                return;
+            }
+            placeholder.style.display = "none";
+
+            container.innerHTML = state.queue.map((id, idx) => {
+                const profile = state.players.find(p => p.id === id);
+                if (!profile) return '';
+                return `
+                    <div class="queue-node-item">
+                        <div>
+                            <span style="color:#6b7280; font-size:0.8rem; margin-right:0.4rem;">[${idx + 1}]</span>
+                            <strong>${profile.name}</strong>
+                        </div>
+                        <span class="bracket-badge bracket-${profile.skill}">${profile.skill}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCourtsView() {
+            const output = document.getElementById('courts-display-deck');
+            
+            output.innerHTML = state.courts.map(c => {
+                if (!c.isAvailable) {
+                    return `
+                        <div class="badminton-court-card out-of-service">
+                            <div class="panel-title" style="margin:0;">
+                                <span style="font-size:0.9rem;">${c.label}</span>
+                                <span style="font-size:0.65rem; color:var(--danger-red); font-weight:900;">UNAVAILABLE</span>
+                            </div>
+                            <div class="court-3d-floor"></div>
+                            <button class="utility-btn" style="font-size:0.75rem; padding:0.4rem;" onclick="toggleCourtAvailability(${c.id})">⚙️ Set to Open Available</button>
+                        </div>
+                    `;
+                }
+
+                if (!c.match) {
+                    return `
+                        <div class="badminton-court-card">
+                            <div class="panel-title" style="margin:0;">
+                                <span style="font-size:0.9rem;">${c.label}</span>
+                                <span style="font-size:0.65rem; color:#6b7280;">VACANT READY</span>
+                            </div>
+                            <div class="court-3d-floor"></div>
+                            <button class="danger-action-btn" style="font-size:0.75rem; padding:0.4rem; border-color:rgba(239,68,68,0.4)" onclick="toggleCourtAvailability(${c.id})">🚫 Close Court</button>
+                        </div>
+                    `;
+                }
+
+                const a1 = state.players.find(p => p.id === c.match.teamA[0])?.name || "Missing Slot";
+                const a2 = state.players.find(p => p.id === c.match.teamA[1])?.name || "Missing Slot";
+                const b1 = state.players.find(p => p.id === c.match.teamB[0])?.name || "Missing Slot";
+                const b2 = state.players.find(p => p.id === c.match.teamB[1])?.name || "Missing Slot";
+
+                return `
+                    <div class="badminton-court-card occupied">
+                        <div class="panel-title" style="margin:0;">
+                            <span style="font-size:0.9rem; color: var(--court-lines-yellow);">${c.label}</span>
+                            <span style="font-size:0.65rem; color:#4ade80; font-weight:900;">MATCH LIVE</span>
+                        </div>
+                        
+                        <div class="court-3d-floor"></div>
+
+                        <div class="roster-flex-stack">
+                            <div class="roster-player-slot" style="border-left: 3px solid #38bdf8;">${a1} & ${a2}</div>
+                            <div style="text-align:center; font-size:0.6rem; font-weight:800; color:#6b7280;">VS</div>
+                            <div class="roster-player-slot" style="border-left: 3px solid #f43f5e;">${b1} & ${b2}</div>
+                        </div>
+
+                        <div class="score-entry-footer">
+                            <input type="number" id="sc-a-${c.id}" placeholder="T-A" min="0">
+                            <span style="color:#6b7280">:</span>
+                            <input type="number" id="sc-b-${c.id}" placeholder="T-B" min="0">
+                            <button style="padding:0.4rem 0.6rem; font-size:0.75rem; margin-left:auto;" onclick="concludeSessionMatchScore(${c.id})">Post Score</button>
+                        </div>
+                        <button class="danger-action-btn" style="margin-top:0.5rem; font-size:0.7rem; padding:0.25rem;" onclick="toggleCourtAvailability(${c.id})">🚫 Force Close Court</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function populateCustomSelectors() {
+            const courtSelect = document.getElementById('custom-court-select');
+            const openCourts = state.courts.filter(c => c.isAvailable && !c.match);
+            
+            courtSelect.innerHTML = openCourts.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+            if(openCourts.length === 0) courtSelect.innerHTML = '<option value="">No Empty Courts</option>';
+
+            const pSelects = document.querySelectorAll('.custom-p-select');
+            pSelects.forEach((select, index) => {
+                const optionsHtml = state.queue.map(id => {
+                    const p = state.players.find(pl => pl.id === id);
+                    return `<option value="${p.id}">${p.name} [${p.skill}]</option>`;
+                });
+                optionsHtml.unshift('<option value="">-- Choose --</option>');
+                select.innerHTML = optionsHtml.join('');
+                
+                if(state.queue[index]) {
+                    select.value = state.queue[index];
+                }
+            });
+        }
+
+        // --- Core Functional Operations ---
+        function toggleCourtAvailability(courtId) {
+            const court = state.courts.find(c => c.id === courtId);
+            if (!court) return;
+
+            if (court.isAvailable) {
+                if (court.match) {
+                    state.queue.unshift(...court.match.teamA, ...court.match.teamB);
+                    court.match = null;
+                }
+                court.isAvailable = false;
+            } else {
+                court.isAvailable = true;
+            }
+            runMasterSyncLoop();
+        }
+
+        function removePlayerFromDatabase(playerId) {
+            // Remove from core players pool
+            state.players = state.players.filter(p => p.id !== playerId);
+
+            // Remove from waiting queue
+            state.queue = state.queue.filter(id => id !== playerId);
+
+            // Cancel any current running court session they are in
+            state.courts.forEach(court => {
+                if (court.match) {
+                    if (court.match.teamA.includes(playerId) || court.match.teamB.includes(playerId)) {
+                        const remaining = [...court.match.teamA, ...court.match.teamB].filter(id => id !== playerId);
+                        state.queue.unshift(...remaining);
+                        court.match = null;
+                    }
+                }
+            });
+
+            runMasterSyncLoop();
+        }
+
+        function executeAutoMatchmaker() {
+            const openCourt = state.courts.find(c => c.isAvailable && c.match === null);
+            if (!openCourt) {
+                alert("No empty available courts ready.");
+                return;
+            }
+
+            if (state.queue.length < 4) {
+                alert(`Need at least 4 waiting players. Current queue size: ${state.queue.length}`);
+                return;
+            }
+
+            let poolMatchIds = [];
+
+            // Clause 1: Perfect Category Match Selection
+            const brackets = ["Advanced", "Intermediate", "Beginner"];
+            for (let level of brackets) {
+                const pool = state.queue.filter(pId => {
+                    const p = state.players.find(pl => pl.id === pId);
+                    return p && p.skill === level;
+                });
+
+                if (pool.length >= 4) {
+                    poolMatchIds = pool.slice(0, 4);
+                    state.queue = state.queue.filter(id => !poolMatchIds.includes(id));
+                    break;
+                }
+            }
+
+            // Clause 2: Hybrid Fallback (If no 4 match perfectly, take the first 4 in line regardless of skill!)
+            if (poolMatchIds.length === 0) {
+                poolMatchIds = state.queue.slice(0, 4);
+                state.queue = state.queue.slice(4);
+            }
+
+            openCourt.match = {
+                teamA: [poolMatchIds[0], poolMatchIds[1]],
+                teamB: [poolMatchIds[2], poolMatchIds[3]]
+            };
+
+            runMasterSyncLoop();
+        }
+
+        function launchCustomMatch() {
+            const courtId = parseInt(document.getElementById('custom-court-select').value);
+            const p1 = document.getElementById('custom-p1').value;
+            const p2 = document.getElementById('custom-p2').value;
+            const p3 = document.getElementById('custom-p3').value;
+            const p4 = document.getElementById('custom-p4').value;
+
+            if(!courtId) { alert("Please pick an active available vacant court layout."); return; }
+            if(!p1 || !p2 || !p3 || !p4) { alert("Please assign all 4 specific player positions."); return; }
+
+            const set = new Set([p1, p2, p3, p4]);
+            if(set.size !== 4) { alert("Selection Conflict: You cannot select the same player more than once."); return; }
+
+            const court = state.courts.find(c => c.id === courtId);
+            
+            // Extract selected players out from queue lines
+            state.queue = state.queue.filter(id => id !== p1 && id !== p2 && id !== p3 && id !== p4);
+
+            court.match = {
+                teamA: [p1, p2],
+                teamB: [p3, p4]
+            };
+
+            runMasterSyncLoop();
+        }
+
+        function handleRegistrationSubmit(e) {
+            e.preventDefault();
+            const n = document.getElementById('reg-name');
+            const s = document.getElementById('reg-skill');
+
+            if (!n.value.trim()) return;
+
+            pCounter++;
+            const nextId = String(pCounter);
+            
+            state.players.push({
+                id: nextId,
+                name: n.value.trim(),
+                skill: s.value,
+                wins: 0,
+                losses: 0
+            });
+            state.queue.push(nextId);
+
+            n.value = "";
+            runMasterSyncLoop();
+        }
+
+        function concludeSessionMatchScore(courtId) {
+            const court = state.courts.find(c => c.id === courtId);
+            if (!court || !court.match) return;
+
+            const valA = parseInt(document.getElementById(`sc-a-${courtId}`).value);
+            const valB = parseInt(document.getElementById(`sc-b-${courtId}`).value);
+
+            if (isNaN(valA) || isNaN(valB)) {
+                alert("Please submit valid scores values.");
+                return;
+            }
+
+            const winners = valA > valB ? court.match.teamA : court.match.teamB;
+            const losers = valA > valB ? court.match.teamB : court.match.teamA;
+
+            winners.forEach(id => { const p = state.players.find(pl => pl.id === id); if(p) p.wins++; });
+            losers.forEach(id => { const p = state.players.find(pl => pl.id === id); if(p) p.losses++; });
+
+            state.queue.push(...court.match.teamA, ...court.match.teamB);
+            court.match = null;
+            
+            runMasterSyncLoop();
+        }
+
+        runMasterSyncLoop();
+    </script>
+</body>
+</html>
